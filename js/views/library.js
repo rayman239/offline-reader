@@ -142,7 +142,7 @@ export function libraryView(root, { tab }) {
   });
 
   // Swipe a row left: Delete and Archive (or Unread). A long swipe archives straight away.
-  // Feed rows: Keep and Read (or Unread); a long swipe marks the post read.
+  // Feed rows: Delete and Keep; a long swipe keeps the post.
   const offSwipe = swipeRows(list, async (act, id) => {
     const inFeed = tab === 'feed' || Boolean(list.querySelector(`li[data-id="${CSS.escape(id)}"][data-feed]`));
     if (act === 'keep') {
@@ -203,7 +203,7 @@ function feedRow(i) {
   const expiry = left <= 5 ? `<span class="t">${left <= 1 ? 'leaves today' : `${left} days left`}</span>` : '';
   const read = i.status === 'archived';
   return `<li class="swipe" data-id="${esc(i.id)}" data-feed>
-    <div class="swipe-actions"><button data-act="delete" tabindex="-1">Delete</button><button data-act="keep" tabindex="-1">Keep</button><button data-act="${read ? 'unread' : 'archive'}" tabindex="-1">${read ? 'Unread' : 'Read'}</button></div>
+    <div class="swipe-actions"><button data-act="delete" tabindex="-1">Delete</button><button data-act="keep" tabindex="-1">Keep</button></div>
     <a class="row${read ? ' read' : ''}" href="#/read/${encodeURIComponent(i.id)}"><div class="title">${esc(i.title)}</div><div class="meta"><span>${esc(facts)}</span>${expiry}</div></a></li>`;
 }
 

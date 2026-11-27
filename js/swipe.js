@@ -1,5 +1,5 @@
 // Swipe a list row to the left to reveal its actions, like Mail on iPhone.
-// A short swipe leaves the buttons showing; a long swipe runs the edge one (Archive, or Read in the Feed).
+// A short swipe leaves the buttons showing; a long swipe runs the edge one (Archive, or Keep in the Feed).
 // Touch only: on a laptop the rows behave as plain links.
 const BUTTON = 84;  // width of each revealed button
 const openWidth = li => BUTTON * li.querySelectorAll('.swipe-actions [data-act]').length;
