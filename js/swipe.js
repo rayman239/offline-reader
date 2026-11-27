@@ -1,7 +1,8 @@
 // Swipe a list row to the left to reveal its actions, like Mail on iPhone.
 // A short swipe leaves the buttons showing; a long swipe runs the edge one (Archive, or Read in the Feed).
 // Touch only: on a laptop the rows behave as plain links.
-const OPEN = 168;   // width of the revealed buttons (two × 84px)
+const BUTTON = 84;  // width of each revealed button
+const openWidth = li => BUTTON * li.querySelectorAll('.swipe-actions [data-act]').length;
 const FULL = 0.55;  // fraction of the row width that counts as a long swipe
 
 export function swipeRows(list, onAction) {
@@ -15,7 +16,7 @@ export function swipeRows(list, onAction) {
     row.style.transition = acts.style.transition = animate ? '' : 'none';
     row.style.transform = x ? `translateX(${-x}px)` : '';
     acts.style.width = `${x}px`;
-    li.classList.toggle('full', x > OPEN * 1.4);
+    li.classList.toggle('full', x > openWidth(li) * 1.4);
   }
   function close(li = open) {
     if (!li) return;
@@ -34,7 +35,7 @@ export function swipeRows(list, onAction) {
     const li = e.target.closest('li.swipe');
     if (open && li !== open) { close(); swallowClick = Boolean(li); return; } // first tap just closes
     if (!li || e.target.closest('.swipe-actions')) return;
-    g = { li, id: e.pointerId, x0: e.clientX, y0: e.clientY, base: li === open ? OPEN : 0, x: 0, dir: null };
+    g = { li, id: e.pointerId, x0: e.clientX, y0: e.clientY, base: li === open ? openWidth(li) : 0, x: 0, dir: null };
   }
   function move(e) {
     if (!g || e.pointerId !== g.id) return;
@@ -56,7 +57,7 @@ export function swipeRows(list, onAction) {
     swallowClick = true;
     const w = li.offsetWidth;
     if (x > w * FULL) { setX(li, w); open = null; run(li, [...li.querySelectorAll('[data-act]')].pop().dataset.act); }
-    else if (x > OPEN / 2) { setX(li, OPEN); open = li; }
+    else if (x > openWidth(li) / 2) { setX(li, openWidth(li)); open = li; }
     else close(li);
   }
   function cancel(e) {
