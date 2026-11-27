@@ -180,6 +180,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
   padding: calc(var(--top) + 6px) 10px 6px;
   display: flex; align-items: center; gap: 2px;
+  background: var(--bg); /* iPadOS 15 and older: no color-mix() */
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   transition: transform 0.25s ease, opacity 0.25s ease;
@@ -221,10 +222,14 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 }
 a.img-ph:hover { color: var(--fg); border-color: var(--muted); }
 .content p > img:only-child { margin: 1.5em auto; }
-.content img + em, .content p:has(> img:only-child) + p > em:only-child, .content figcaption {
+/* Image captions. The :has() one is a separate rule so older Safari (no :has) still styles the others. */
+.content img + em, .content figcaption {
   display: block; font-family: var(--mono); font-style: normal; font-size: 12px; color: var(--muted); margin-top: -0.6em; line-height: 1.5;
 }
-.content blockquote { margin-left: 0; padding-left: 1em; border-left: 2px solid var(--line); color: color-mix(in srgb, var(--fg) 80%, var(--muted)); }
+.content p:has(> img:only-child) + p > em:only-child {
+  display: block; font-family: var(--mono); font-style: normal; font-size: 12px; color: var(--muted); margin-top: -0.6em; line-height: 1.5;
+}
+.content blockquote { margin-left: 0; padding-left: 1em; border-left: 2px solid var(--line); color: var(--fg); color: color-mix(in srgb, var(--fg) 80%, var(--muted)); }
 .content ul, .content ol { padding-left: 1.3em; }
 .content li { margin: 0.25em 0; }
 .content hr { border: 0; text-align: center; margin: 2em 0; }
@@ -249,7 +254,7 @@ mark.hl { background: var(--mark); color: inherit; border-bottom: 1.5px solid va
 .btn:hover { border-color: var(--muted); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .btn.primary:disabled { opacity: 0.4; }
-.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.btn.danger { color: var(--danger); border-color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
 .link-btn { font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); }
 
 /* Clip button — appears at the bottom while text is selected */
