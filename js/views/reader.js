@@ -33,6 +33,7 @@ export function readerView(root, { id, back = '#/' }) {
         <article class="doc">
           <h1 class="title"></h1>
           <p class="byline"></p>
+          <p class="check-note hidden"></p>
           <div class="content"></div>
           <footer class="end">
             <button class="btn" data-archive-end>Archive</button>
@@ -79,6 +80,14 @@ export function readerView(root, { id, back = '#/' }) {
     if (item.type === 'pdf') {
       const n = await pageCount(item.id);
       page.querySelector('[data-pages]').classList.toggle('hidden', !n);
+      // The processor compared the text with the PDF and something didn't add up.
+      const note = page.querySelector('.check-note');
+      note.classList.toggle('hidden', !item.check);
+      if (item.check) {
+        note.innerHTML = `This PDF may not have converted cleanly (${esc(item.check)}). `
+          + (n ? `<a href="#/pages/${encodeURIComponent(item.id)}">See the original pages</a>`
+               : `<a href="${esc(sourceLink(item))}" target="_blank" rel="noopener">Open the original</a>`);
+      }
     }
     if (bodyChanged) {
       await renderArticle(content, item);
