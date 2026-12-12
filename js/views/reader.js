@@ -12,6 +12,7 @@ import { on } from '../events.js';
 import { esc, el, icons, sheet, toast, confirmSheet, readingTime, longDate, uid } from '../ui.js';
 
 const SIZES = ['s', 'm', 'l'];
+const UNTAGGED = 'Untagged';
 
 export function readerView(root, { id, back = '#/' }) {
   let item = null;
@@ -259,14 +260,14 @@ async function clipSheet(item, anchor, done, onClose) {
   const themes = await loadThemes();
   const recent = (await kv.get('recentThemes')) || [];
   // Recently used themes first, then the rest alphabetically.
-  const names = [...new Set([...recent, ...themes.map(t => t.name)])];
+  const names = [...new Set([...recent, ...themes.map(t => t.name)])].filter(n => n !== UNTAGGED);
   const chosen = new Set();
   const quote = anchor.quote.trim();
 
   const s = sheet(`
     <h2>Clip</h2>
     <blockquote class="quote ${quote.length < 260 ? 'short' : ''}">${esc(quote)}</blockquote>
-    <div class="label">Theme</div>
+    <div class="label">Theme <span class="note" style="margin:0">— optional</span></div>
     <div class="chips"></div>
     <input class="field" data-new placeholder="New theme…" autocomplete="off" enterkeyhint="done" style="margin-top:10px">
     <div class="label">Thought</div>
@@ -282,7 +283,7 @@ async function clipSheet(item, anchor, done, onClose) {
   function drawChips() {
     chips.innerHTML = names.map(n => `<button class="chip ${chosen.has(n) ? 'on' : ''}" data-name="${esc(n)}">${esc(n)}</button>`).join('')
       || '<span class="note" style="margin:0">No themes yet — type one below.</span>';
-    save.disabled = !chosen.size && !cleanThemeName(newInput.value);
+    save.disabled = false; // no theme: the clip goes to Untagged
   }
   chips.addEventListener('click', e => {
     const c = e.target.closest('[data-name]');
@@ -309,11 +310,11 @@ async function clipSheet(item, anchor, done, onClose) {
 
   save.onclick = async () => {
     addNew();
-    if (!chosen.size) return;
     save.disabled = true;
     const thought = s.root.querySelector('[data-thought]').value.trim();
     const clipId = uid();
-    const themesChosen = [...chosen];
+    // No theme chosen: Untagged (a theme file like any other, so the clip still reaches Obsidian).
+    const themesChosen = chosen.size ? [...chosen] : [UNTAGGED];
     const hl = {
       id: clipId, exact: anchor.exact, prefix: anchor.prefix, suffix: anchor.suffix, start: anchor.start,
       themes: themesChosen, thought: thought || undefined, created: new Date().toISOString(),
@@ -321,10 +322,10 @@ async function clipSheet(item, anchor, done, onClose) {
     const entry = buildEntry({ quote, item, thought, clipId });
     await enqueue({ type: 'hlAdd', itemId: item.id, hl });
     for (const theme of themesChosen) await enqueue({ type: 'clip', theme, clipId, entry });
-    await kv.set('recentThemes', [...themesChosen, ...recent.filter(r => !chosen.has(r))].slice(0, 30));
+    await kv.set('recentThemes', [...chosen, ...recent.filter(r => !chosen.has(r))].slice(0, 30));
     getSelection().removeAllRanges();
     s.close();
-    toast(`Clipped to ${themesChosen.join(', ')}`);
+    toast(chosen.size ? `Clipped to ${themesChosen.join(', ')}` : 'Clipped, untagged');
     done();
   };
 }

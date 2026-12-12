@@ -192,7 +192,8 @@ export async function loadThemes() {
       name: themeName(path), path, text,
       count: (text.match(/%%\s*clip:/g) || []).length,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    // Untagged clips last.
+    .sort((a, b) => (a.name === 'Untagged') - (b.name === 'Untagged') || a.name.localeCompare(b.name));
 }
 
 export function sourceLink(item) {
