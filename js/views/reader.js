@@ -58,6 +58,12 @@ export function readerView(root, { id, back = '#/' }) {
     }
     const bodyChanged = !item || item.body !== fresh.body;
     item = fresh;
+    if (first && item.inFeed) {
+      // Opening a Feed post moves it to Unread for good: it no longer expires after 30 days.
+      await enqueue({ type: 'state', itemId: item.id, status: 'unread', kept: true });
+      item = { ...item, inFeed: false, kept: true, status: 'unread' };
+      toast('Moved to Unread');
+    }
     document.title = item.title;
     page.querySelector('.title').textContent = item.title;
     const by = [
